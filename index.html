@@ -120,6 +120,7 @@ var AOL_DATA = null;
   a.item:hover { box-shadow: 0 3px 10px rgba(122, 58, 0, .22); transform: translateY(-1px); }
   a.item:focus-visible { outline: 3px solid #4A2A10; outline-offset: 2px; }
   .item.online { border-style: dashed; }
+  .band.started, .item.started { opacity: .55; cursor: default; }
   .item .d { font-size: 14px; font-weight: 900; line-height: 1.2; }
   .item .m { margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.25; }
   .item .m + .m { margin-top: 0; }
@@ -492,11 +493,15 @@ var AOL_DATA = null;
   window.addEventListener('load', fitAll);
   window.addEventListener('orientationchange', function () { setTimeout(fitAll, 250); });
 
+  /* a course whose first day is before today (Eastern) has already started: shown through its last day, but inactive */
+  function hasStarted(c) { return c.start < ymd(today0()); }
+
   function makeCell(sg, carriesNote) {
     var c = sg.c;
     var narrow = sg.span === 1;
-    var href = safeUrl(c.url);
-    var cls = 'band t-' + typeOf(c) + (c.mode === 'online' ? ' online' : '') +
+    var started = hasStarted(c);
+    var href = started ? '' : safeUrl(c.url);
+    var cls = 'band t-' + typeOf(c) + (started ? ' started' : '') + (c.mode === 'online' ? ' online' : '') +
       (sg.cl ? ' cl' : '') + (sg.cr ? ' cr' : '') + (narrow ? ' narrow' : '') + (sg.span === 2 ? ' tight' : '');
 
     var band;
@@ -519,6 +524,7 @@ var AOL_DATA = null;
     var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end);
     if (c.notes) label += ', ' + c.notes;
     if (href) label += '. Opens the course page';
+    else if (started) label += '. Already started';
     band.setAttribute('aria-label', label);
     if (c.mode !== 'online' && c.location) band.title = c.location;
 
@@ -536,8 +542,9 @@ var AOL_DATA = null;
   var lastFocus = null;
 
   function makeItem(c) {
-    var href = safeUrl(c.url);
-    var cls = 'item t-' + typeOf(c) + (c.mode === 'online' ? ' online' : '');
+    var started = hasStarted(c);
+    var href = started ? '' : safeUrl(c.url);
+    var cls = 'item t-' + typeOf(c) + (started ? ' started' : '') + (c.mode === 'online' ? ' online' : '');
     var item;
     if (href) {
       item = el('a', cls);
@@ -553,6 +560,7 @@ var AOL_DATA = null;
     var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end);
     if (c.notes) label += ', ' + c.notes;
     if (href) label += '. Opens the course page';
+    else if (started) label += '. Already started';
     item.setAttribute('aria-label', label);
     return item;
   }
