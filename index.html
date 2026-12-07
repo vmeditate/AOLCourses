@@ -338,6 +338,7 @@ var AOL_DATA = null;
     var a = DAY2[parseYMD(c.start).getDay()], b = DAY2[parseYMD(c.end).getDay()];
     return c.start === c.end ? a : a + '\u2013' + b;
   }
+  var ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
   function fmtWeek(ws, we) {
     return ws.getMonth() === we.getMonth()
       ? MONTHS[ws.getMonth()] + ' ' + ws.getDate() + '–' + we.getDate()
@@ -370,7 +371,7 @@ var AOL_DATA = null;
     for (var w = 0; w < nAll; w++) {
       var ws = addDays(gridStart, w * 7), we = addDays(ws, 6);
       if (we < td) continue;
-      weeks.push({ ws: ws, we: we, list: [] });
+      weeks.push({ ws: ws, we: we, list: [], n: w });
     }
 
     /* each course is listed under the week it starts in (one that began before the first week shown goes under the first) */
@@ -390,7 +391,8 @@ var AOL_DATA = null;
       var grid = el('div', 'wgrid' + (lastCols <= 4 ? ' roomy' : ''));
       grid.style.gridTemplateColumns = 'repeat(' + lastCols + ', minmax(0, 1fr))';
       shown.forEach(function (wk) {
-        var label = 'Week ' + (weeks.indexOf(wk) + 1);          /* the real week of the month, so Week 3 stays Week 3 even if Week 2 is empty */
+        /* named by its real place in the month: First, Second, Third, Fourth and the final one is always "Last" (so a few leftover days never become a "Week 5") */
+        var label = (wk.n === nAll - 1 ? 'Last' : ORDINALS[wk.n]) + ' week';
         var col = el('section', 'wcol' + (wk.ws.getTime() === thisWeek.getTime() ? ' now' : ''));
         col.setAttribute('aria-label', label + ', ' + fmtWeek(wk.ws, wk.we) + (wk.ws.getTime() === thisWeek.getTime() ? ', this week' : ''));
         var head = el('div', 'wh');
