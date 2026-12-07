@@ -149,7 +149,8 @@ var AOL_DATA = null;
   .wcol { min-width: 0; padding-top: 5px; border-top: 3px solid #F0D5BA; }
   .wcol.now { border-top-color: #FF9248; }
   .wh { margin-bottom: 6px; font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--text); }
-  .wcol.now .wl { display: inline-block; padding: 0 5px; border-radius: 7px; background: #FF9248; color: #3A1800; font-weight: 800; }
+  .wl { white-space: nowrap; }
+  .wcol.now .wl { display: inline-block; margin-left: -2px; padding: 0 4px; border-radius: 7px; background: #FF9248; color: #3A1800; font-weight: 800; }
   .wc { display: block; min-width: 0; margin-bottom: 5px; padding: 4px 3px; border-width: 2px; border-style: solid; border-radius: 10px; text-decoration: none; overflow-wrap: anywhere; }
   .wc > span { display: block; }
   .wc .n { margin-bottom: 2px; font-size: 9.5px; font-weight: 800; line-height: 1.2; overflow-wrap: normal; }
@@ -161,7 +162,8 @@ var AOL_DATA = null;
   .wgrid.roomy .wc { padding: 5px 6px; }
   .wgrid.roomy .wc .n, .wgrid.roomy .wc .meta { font-size: 10.5px; }
   .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 10px; }
-  .wgrid.roomy .wh { font-size: 12px; }
+  .wgrid.roomy .wh { font-size: 11px; }
+  @media (max-width: 379px) { .wgrid.roomy .wh { font-size: 10px; } }
   @media (max-width: 349px) {
     .wgrid.roomy .wc { padding: 4px 4px; }
     .wgrid.roomy .wc .n, .wgrid.roomy .wc .meta { font-size: 9.5px; }
@@ -443,6 +445,11 @@ var AOL_DATA = null;
   /* a course whose first day is before today (Eastern) has already started: shown through its last day, but inactive */
   function hasStarted(c) { return c.start < ymd(today0()); }
 
+  /* "Online", or "In person - Ashburn, VA" (the words In person stay together on one line) */
+  function typeText(c) {
+    return c.mode === 'online' ? 'Online' : 'In\u00a0person' + (c.location ? '\u00a0- ' + c.location : '');
+  }
+
   function makeCard(c) {
     var started = hasStarted(c);
     var href = started ? '' : safeUrl(c.url);
@@ -458,12 +465,11 @@ var AOL_DATA = null;
     card.appendChild(el('span', 'n', c.name));
     /* dates, weekdays and type on one line, separated by dots: it wraps to the next line only when the tile is too narrow */
     var meta = el('span', 'meta');
-    [fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013'), dayRange(c), modeLabel(c)].forEach(function (t, i) {
-      if (i) meta.appendChild(document.createTextNode(' \u00b7 '));
-      meta.appendChild(el('span', i === 0 ? 'dt' : 'pc', t));
+    [fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013'), dayRange(c), typeText(c)].forEach(function (t, i) {
+      if (i) meta.appendChild(document.createTextNode('\u00a0\u00b7 '));          /* the dot stays with the word before it, never starts a line */
+      meta.appendChild(el('span', i === 0 ? 'dt' : i === 1 ? 'pc' : null, t));
     });
     card.appendChild(meta);
-    if (c.mode !== 'online' && c.location) card.appendChild(el('span', 'm', c.location));
     if (c.notes) card.appendChild(el('span', 'sp', c.notes));
 
     var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end) + ' (' + dayRange(c) + ')';
