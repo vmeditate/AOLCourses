@@ -163,6 +163,8 @@ var AOL_DATA = null;
   a.band:focus-visible { outline: 3px solid #4A2A10; outline-offset: 2px; }
   .band .n { font-size: clamp(8.5px, 2.5vw, 11.5px); font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .band.tight .n, .band .n.wrap { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; }   /* wrap on whole words, never cut the title */
+  .ico { display: inline-block; flex: none; vertical-align: -2px; margin-right: 3px; }
+  .band .m.on { display: flex; align-items: center; }
   .band .m { font-size: 10px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
   .band .sp { margin-top: 3px; font-size: 10px; font-style: italic; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; color: #1A47A8; }
   .band.tight { padding: 3px 5px; }
@@ -311,6 +313,20 @@ var AOL_DATA = null;
   }
   function typeText(c) {
     return c.mode === 'online' ? 'Online' : 'In\u00a0person' + (c.location ? '\u00a0- ' + c.location : '');
+  }
+  /* little laptop shown before "Online" on online courses */
+  function laptopIcon(px) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('width', px); svg.setAttribute('height', px);
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'ico');
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', '4'); r.setAttribute('y', '4'); r.setAttribute('width', '12'); r.setAttribute('height', '9'); r.setAttribute('rx', '1.5');
+    var l = document.createElementNS(NS, 'path'); l.setAttribute('d', 'M2 16.5 H18');
+    svg.appendChild(r); svg.appendChild(l);
+    return svg;
   }
   /* pieces joined by dots; the dot stays with the word before it and the line wraps only if the space is too narrow */
   function dotLine(cls, parts) {
@@ -534,10 +550,14 @@ var AOL_DATA = null;
     }
     if (narrow) {
       band.appendChild(el('span', 'n', shortName(c)));                                 /* too narrow for the type beside the name */
-      band.appendChild(el('span', 'm', sg.cl ? 'cont.' : modeLabel(c)));
+      var mN = el('span', 'm', (c.mode === 'online' && !sg.cl) ? '' : (sg.cl ? 'cont.' : modeLabel(c)));
+      if (c.mode === 'online' && !sg.cl) { mN.classList.add('on'); mN.appendChild(laptopIcon(10)); }       /* one-day piece: the icon alone says Online */
+      band.appendChild(mN);
     } else {
       band.appendChild(el('span', 'n', c.name));                                      /* line 1: course name */
-      band.appendChild(el('span', 'm', typeText(c)));   /* line 2: type · location */
+      var mW = el('span', 'm', typeText(c));                  /* line 2: type · location */
+      if (c.mode === 'online') { mW.classList.add('on'); mW.insertBefore(laptopIcon(11), mW.firstChild); }
+      band.appendChild(mW);
     }
     if (carriesNote && c.notes) band.appendChild(el('span', 'sp', c.notes));
 
@@ -574,7 +594,9 @@ var AOL_DATA = null;
       item = el('div', cls);
     }
     item.appendChild(el('div', 'd', fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013')));      /* same short date as the calendar cards: Dec 10\u201312 */
-    item.appendChild(dotLine('m', [dayRange(c), typeText(c)]));                      /* Fri\u2013Sun \u00b7 In person - Ashburn, VA */
+    var mI = dotLine('m', [dayRange(c), typeText(c)]);
+    if (c.mode === 'online') { var lastPc = mI.lastChild; lastPc.insertBefore(laptopIcon(12), lastPc.firstChild); }
+    item.appendChild(mI);                      /* Fri\u2013Sun \u00b7 In person - Ashburn, VA */
     if (c.notes) item.appendChild(el('div', 'sp', c.notes));
     var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end);
     if (c.notes) label += ', ' + c.notes;
