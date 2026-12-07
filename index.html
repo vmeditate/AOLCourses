@@ -120,7 +120,7 @@ var AOL_DATA = null;
   a.item:hover { box-shadow: 0 3px 10px rgba(122, 58, 0, .22); transform: translateY(-1px); }
   a.item:focus-visible { outline: 3px solid #4A2A10; outline-offset: 2px; }
   .item.online { border-style: dashed; }
-  .band.started, .item.started { opacity: .55; cursor: default; }
+  .wc.started, .item.started { opacity: .55; cursor: default; }
   .item .d { font-size: 14px; font-weight: 900; line-height: 1.2; }
   .item .m { margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.25; }
   .item .m + .m { margin-top: 0; }
@@ -134,51 +134,46 @@ var AOL_DATA = null;
   .nav button:not(:disabled):hover { background: #FFD9B0; }
   .nav button:focus-visible { outline: 3px solid #4A2A10; outline-offset: 2px; }
   .nav .title { font-size: 18px; font-weight: 900; color: #4A2000; text-align: center; min-height: 1.3em; }
-  .nav.hidden, .dow.hidden { display: none; }
+  .nav.hidden, .lg.hidden { display: none; }
 
-  .dow { padding: 6px 20px 2px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 2px;
-    font-size: 11px; font-weight: 700; color: var(--muted); }
-  .dow span { text-align: center; }
-  .weeks { padding: 0 20px 6px; min-height: 260px; }
-  .wk { border-top: 1px solid var(--line); padding-bottom: 8px; }
-  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 2px; row-gap: 4px; }
-  .week.again { border-top: 1px dashed var(--line); margin-top: 6px; }
-  .day { grid-row: 1; padding: 4px 0 0; text-align: center; font-size: 11px; font-weight: 500; color: var(--muted); }
-  .day.out { opacity: .4; }
-  .week.again .day { opacity: .45; }
-  /* only dates that have a course on them are bold and darker */
-  .day.cov { font-weight: 800; color: var(--text); }
-  .day.cov.out { opacity: .6; }
-  .week.again .day.cov { opacity: 1; }
-  .day.today span { display: inline-block; min-width: 18px; padding: 0 3px; border-radius: 9px; background: #FF9248; color: #3A1800; font-weight: 800; text-align: center; }
+  .lg { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; padding: 2px 14px 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .lg .sw { display: inline-block; width: 14px; height: 10px; margin-right: 4px; border: 2px solid; border-radius: 3px; vertical-align: -2px; }
+  .lg .sw.sky { background: var(--sky-fill); border-color: var(--sky-border); }
+  .lg .sw.man { background: var(--man-fill); border-color: var(--man-border); }
+  .lg .sw.solid { border-color: var(--muted); }
+  .lg .sw.dashed { border-color: var(--muted); border-style: dashed; }
 
-  .cell { grid-row: 2; min-width: 0; align-self: start; }
-  .band { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 34px; margin: 0 4px;
-    padding: 3px 6px; border-width: 2px; border-style: solid; border-radius: 12px; text-decoration: none;
-    box-sizing: border-box; font: inherit; }
-  a.band { cursor: pointer; transition: box-shadow .12s, transform .12s; }
-  a.band:hover { box-shadow: 0 3px 10px rgba(122, 58, 0, .22); transform: translateY(-1px); }
-  a.band:focus-visible { outline: 3px solid #4A2A10; outline-offset: 2px; }
-  .band .n { font-size: clamp(8.5px, 2.5vw, 11.5px); font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .band.tight .n, .band .n.wrap { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; }   /* wrap on whole words, never cut the title */
-  .band .m { font-size: 10px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-  .band .sp { margin-top: 3px; font-size: 10px; font-style: italic; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; color: #1A47A8; }
-  .band.tight { padding: 3px 5px; }
-  .band.tight .n { font-size: 10.5px; }
-  .band.tight .m, .band.tight .sp { font-size: 9.5px; }
-  .band.narrow { padding: 3px 2px; margin: 0 2px; }
-  .band.narrow .n { font-size: 9px; letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .band.narrow .m { font-size: 8.5px; }
-  .band.online { border-style: dashed; }
-  .band.cl { margin-left: 0; border-left-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-  .band.cr { margin-right: 0; border-right-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  /* the month as weeks side by side: each week is a column, its courses are stacked underneath */
+  .weeks { padding: 4px 8px 6px; min-height: 200px; }
+  .wgrid { display: grid; column-gap: 4px; row-gap: 14px; align-items: start; }
+  .wcol { min-width: 0; padding-top: 5px; border-top: 3px solid #F0D5BA; }
+  .wcol.now { border-top-color: #FF9248; }
+  .wh { min-height: 28px; margin-bottom: 5px; font-size: 10px; font-weight: 700; line-height: 1.25; color: var(--muted); }
+  .wh b { display: block; font-size: 10.5px; font-weight: 800; color: var(--text); }
+  .wcol.now .wl { display: inline-block; padding: 0 5px; border-radius: 7px; background: #FF9248; color: #3A1800; font-weight: 800; }
+  .wnone { padding-top: 4px; font-size: 10px; font-weight: 700; color: #B9A593; }
+  .wc { display: block; min-width: 0; margin-bottom: 5px; padding: 4px 3px; border-width: 2px; border-style: solid; border-radius: 10px; text-decoration: none; overflow-wrap: anywhere; }
+  .wc > span { display: block; }
+  .wc .n { margin-bottom: 2px; font-size: 10px; font-weight: 800; line-height: 1.2; overflow-wrap: normal; }
+  .wc .dt { font-size: 10px; font-weight: 800; line-height: 1.2; }
+  .wc .m { font-size: 9.5px; font-weight: 700; line-height: 1.2; }
+  .wc .sp { margin-top: 3px; font-size: 9.5px; font-style: italic; font-weight: 700; line-height: 1.2; color: #1A47A8; }
+  .wgrid.roomy .wc { padding: 5px 6px; }
+  .wgrid.roomy .wc .n, .wgrid.roomy .wc .dt { font-size: 11.5px; }
+  .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 10.5px; }
+  .wgrid.roomy .wh, .wgrid.roomy .wnone { font-size: 11px; }
+  .wgrid.roomy .wh b { font-size: 11.5px; }
+  .wc.online { border-style: dashed; }
+  a.wc { cursor: pointer; transition: box-shadow .12s, transform .12s; }
+  a.wc:hover { box-shadow: 0 3px 10px rgba(122, 58, 0, .22); transform: translateY(-1px); }
+  a.wc:focus-visible { outline: 3px solid #4A2A10; outline-offset: 2px; }
   .t-sky { background: var(--sky-fill); border-color: var(--sky-border); color: var(--sky-text); }
   .t-mantra { background: var(--man-fill); border-color: var(--man-border); color: var(--man-text); }
   .t-other { background: var(--oth-fill); border-color: var(--oth-border); color: var(--oth-text); }
 
   @media (max-width: 340px) {
     body { padding-left: 6px; padding-right: 6px; }
-    .weeks, .dow { padding-left: 8px; padding-right: 8px; }
+    .weeks { padding-left: 4px; padding-right: 4px; }
   }
 
   .note { padding: 26px 22px 30px; text-align: center; color: var(--muted); font-size: 15px; font-weight: 700; }
@@ -230,7 +225,7 @@ var AOL_DATA = null;
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 L11 8 L6 13"/></svg>
     </button>
   </div>
-  <div class="dow" id="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  <div class="lg" id="legend" aria-hidden="true"><span><i class="sw sky"></i>SKY Breath</span><span><i class="sw man"></i>Mantra</span><span><i class="sw solid"></i>In person</span><span><i class="sw dashed"></i>Online</span></div>
   <div class="weeks" id="weeks" aria-busy="true"><div class="sk" aria-hidden="true"><i></i><i></i><i></i></div><span class="vh">Loading courses</span></div>
 </div>
 
@@ -255,11 +250,10 @@ var AOL_DATA = null;
 
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var SHORT = { sky: 'SKY', mantra: 'Mantra', other: '' };
 
   var weeksEl = document.getElementById('weeks');
   var navEl = document.getElementById('nav');
-  var dowEl = document.getElementById('dow');
+  var legendEl = document.getElementById('legend');
   var prevBtn = document.getElementById('prev');
   var nextBtn = document.getElementById('next');
   var titleEl = document.getElementById('monthTitle');
@@ -299,7 +293,6 @@ var AOL_DATA = null;
     try { var x = new URL(String(u)); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; } catch (e) { return ''; }
   }
   function typeOf(c) { return (c.type === 'sky' || c.type === 'mantra') ? c.type : 'other'; }
-  function shortName(c) { return SHORT[typeOf(c)] || String(c.name || '').split(' ')[0]; }
   function modeLabel(c) { return c.mode === 'online' ? 'Online' : 'In person'; }
 
   /* ---------- calendar (one month at a time) ---------- */
@@ -334,6 +327,25 @@ var AOL_DATA = null;
     renderMonth();
   }
 
+  var lastWeeks = 0, lastCols = 0;
+
+  function weekLabel(ws) {
+    var n = Math.round(diffDays(weekStart(today0()), ws) / 7);
+    return n === 0 ? 'This week' : n === 1 ? 'Next week' : 'In ' + n + ' weeks';
+  }
+  function fmtWeek(ws, we) {
+    return ws.getMonth() === we.getMonth()
+      ? MONTHS[ws.getMonth()] + ' ' + ws.getDate() + '–' + we.getDate()
+      : MONTHS[ws.getMonth()] + ' ' + ws.getDate() + '–' + MONTHS[we.getMonth()] + ' ' + we.getDate();
+  }
+  /* how many week columns fit across: up to 5 on a normal phone; if the weeks would be too narrow they go on two rows */
+  function weekCols(n) {
+    var avail = (weeksEl.clientWidth || 0) - 16, per = 66;
+    var max = avail > 0 ? Math.max(2, Math.floor((avail + 4) / (per + 4))) : 5;
+    if (n <= max) return n;
+    return Math.ceil(n / Math.ceil(n / max));
+  }
+
   function renderMonth() {
     if (!state.months.length) { showNote('No upcoming courses right now. Please check back soon.', false); return; }
 
@@ -344,194 +356,110 @@ var AOL_DATA = null;
     nextBtn.disabled = state.idx === state.months.length - 1;
 
     var first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
-    var monthStartS = ymd(first), monthEndS = ymd(last);
-    var inMonth = state.courses.filter(function (c) { return c.end >= monthStartS && c.start <= monthEndS; });
-
+    var td = today0(), thisWeek = weekStart(td);
     var gridStart = weekStart(first);
-    var nWeeks = Math.floor(diffDays(gridStart, weekStart(last)) / 7) + 1;
-    var todayS = ymd(today0());
+    var nAll = Math.floor(diffDays(gridStart, weekStart(last)) / 7) + 1;
 
-    /* pass 1: cut each course into week pieces and give each piece a lane */
-    var plan = [];
-    var widest = new Map();                       // course -> its widest piece (carries the special note)
-    for (var w = 0; w < nWeeks; w++) {
+    /* every week that touches the month (a week that runs into the next month still belongs to this one); weeks already over are left out */
+    var weeks = [];
+    for (var w = 0; w < nAll; w++) {
       var ws = addDays(gridStart, w * 7), we = addDays(ws, 6);
-      var wsS = ymd(ws), weS = ymd(we);
-      var segs = [];
-      inMonth.forEach(function (c) {
-        if (c.end < wsS || c.start > weS) return;
-        var s = c.start < wsS ? ws : parseYMD(c.start);
-        var e = c.end > weS ? we : parseYMD(c.end);
-        var sg = { c: c, col: diffDays(ws, s) + 1, span: diffDays(s, e) + 1, cl: c.start < wsS, cr: c.end > weS };
-        segs.push(sg);
-        var best = widest.get(c);
-        if (!best || sg.span > best.span) widest.set(c, sg);
-      });
-      segs.sort(function (a, b) { return a.col - b.col || b.span - a.span; });
-      var laneEnd = [];
-      segs.forEach(function (sg) {
-        var lane = 0;
-        while (laneEnd[lane] !== undefined && laneEnd[lane] >= sg.col) lane++;
-        laneEnd[lane] = sg.col + sg.span - 1;
-        sg.lane = lane;
-      });
-      plan.push({ ws: ws, segs: segs, lanes: laneEnd.length });
+      if (we < td) continue;
+      weeks.push({ ws: ws, we: we, list: [] });
     }
 
-    /* pass 2: build everything off-screen, then put it on the page in one go.
-       A week with overlapping courses repeats its row, one row per lane. */
-    var frag = document.createDocumentFragment();
-    plan.forEach(function (wk) {
-      var block = el('div', 'wk');
-      var rows = Math.max(1, wk.lanes);
-      for (var k = 0; k < rows; k++) {
-        var row = el('div', 'week' + (k > 0 ? ' again' : ''));
-        row.style.gridTemplateRows = wk.lanes ? '20px auto' : '20px';
-        /* a date is a "course date" if a course runs on it: in the first row of a week that means any course,
-           in a repeated row only the course shown in that row */
-        var courseDay = {};
-        wk.segs.forEach(function (sg) {
-          if (k === 0 || sg.lane === k) for (var q = 0; q < sg.span; q++) courseDay[sg.col + q] = true;
-        });
-        for (var d = 0; d < 7; d++) {
-          var day = addDays(wk.ws, d);
-          var cell = el('div', 'day' + (day.getMonth() !== m ? ' out' : '') + (ymd(day) === todayS ? ' today' : '') +
-            (courseDay[d + 1] ? ' cov' : ''));
-          cell.style.gridColumn = String(d + 1);
-          cell.appendChild(el('span', null, String(day.getDate())));
-          row.appendChild(cell);
-        }
-        wk.segs.forEach(function (sg) {
-          if (sg.lane === k) row.appendChild(makeCell(sg, widest.get(sg.c) === sg));
-        });
-        block.appendChild(row);
-      }
-      frag.appendChild(block);
+    /* each course is listed under the week it starts in (one that began before the first week shown goes under the first) */
+    var firstS = ymd(weeks[0].ws), any = false;
+    state.courses.forEach(function (c) {
+      if (c.end < firstS) return;
+      var i = Math.max(0, Math.floor(diffDays(weeks[0].ws, parseYMD(c.start)) / 7));
+      if (i >= weeks.length) return;
+      weeks[i].list.push(c); any = true;
     });
-    if (!inMonth.length) {
+
+    var frag = document.createDocumentFragment();
+    lastWeeks = weeks.length;
+    lastCols = weekCols(weeks.length);
+    if (any) {
+      var grid = el('div', 'wgrid' + (lastCols <= 4 ? ' roomy' : ''));
+      grid.style.gridTemplateColumns = 'repeat(' + lastCols + ', minmax(0, 1fr))';
+      weeks.forEach(function (wk) {
+        var col = el('section', 'wcol' + (wk.ws.getTime() === thisWeek.getTime() ? ' now' : ''));
+        col.setAttribute('aria-label', weekLabel(wk.ws) + ', ' + fmtWeek(wk.ws, wk.we));
+        var head = el('div', 'wh');
+        head.appendChild(el('span', 'wl', weekLabel(wk.ws)));
+        head.appendChild(el('b', null, fmtWeek(wk.ws, wk.we)));
+        col.appendChild(head);
+        if (!wk.list.length) col.appendChild(el('div', 'wnone', 'No courses'));
+        wk.list.forEach(function (c) { col.appendChild(makeCard(c)); });
+        grid.appendChild(col);
+      });
+      frag.appendChild(grid);
+    } else {
       frag.appendChild(el('div', 'note', state.idx < state.months.length - 1
         ? 'No courses this month. Use the arrow above to see the upcoming courses.'
         : 'No courses this month.'));
     }
-    navEl.classList.remove('hidden'); dowEl.classList.remove('hidden');
+    navEl.classList.remove('hidden'); legendEl.classList.remove('hidden');
     weeksEl.textContent = '';
     weeksEl.appendChild(frag);
     weeksEl.setAttribute('aria-busy', 'false');
-    fitTitles();
-    if (window.requestAnimationFrame) window.requestAnimationFrame(fitTitles);
+    fitNames();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(fitNames);
   }
 
-  /* Make every course title fully visible.
-     - Three-day bands keep the title on ONE line: the text is shrunk until the whole title fits. After every change
-       the title is measured again, because phones round text sizes differently, and this repeats until it fits.
-     - If that would need text smaller than ONE_LINE_MIN_PX, the title wraps onto a second line instead.
-     - Two-day pieces of a split course always wrap on whole words.
-     - A word is never cut in half: if one word is too wide, the text is shrunk a little more (never below MIN_TITLE_PX).
-     Measured on the real screen, so it works on any phone width and font. */
-  var ONE_LINE_MIN_PX = 8.5, MIN_TITLE_PX = 7.5;
-
-  function titleWidth(e) {                                   // the true width of the text, even when it is clipped
-    var w = 0;
+  /* Make every course title fully visible: if a long word is wider than its card, shrink that title a little (never below 8px).
+     Measured on the real screen, so it works on any phone. Cosmetic only. */
+  function fitNames() {
     try {
-      var r = document.createRange();
-      r.selectNodeContents(e);
-      if (typeof r.getBoundingClientRect === 'function') w = r.getBoundingClientRect().width;
-    } catch (err) { /* fall back to the box measure below */ }
-    if (e.scrollWidth > e.clientWidth) w = Math.max(w, e.scrollWidth);      // only counts when the text really overflows its box
-    return w;
+      var all = weeksEl.querySelectorAll('.wc .n');
+      for (var i = 0; i < all.length; i++) {
+        var e = all[i], guard = 0;
+        e.style.fontSize = '';
+        var fs = parseFloat(window.getComputedStyle(e).fontSize);
+        while (e.scrollWidth > e.clientWidth + 0.5 && fs > 8 && guard++ < 8) { fs -= 0.5; e.style.fontSize = fs + 'px'; }
+      }
+    } catch (err) { /* leave the titles as they are */ }
   }
-  function fontPx(e) { return parseFloat(window.getComputedStyle(e).fontSize); }
-
-  function fitTitles() {                                     // cosmetic only: an error here must never affect the calendar
-    try { fitTitlesNow(); } catch (err) { /* leave the titles as they are */ }
-  }
-  function fitTitlesNow() {
-    var all = weeksEl.querySelectorAll('.band:not(.narrow) .n');
-    var i, one = [], wrapping = [];
-    for (i = 0; i < all.length; i++) {                       // start every title from its normal look
-      all[i].style.fontSize = ''; all[i].classList.remove('wrap');
-      if (all[i].parentNode.classList.contains('tight')) wrapping.push(all[i]); else one.push(all[i]);
-    }
-
-    /* one-line titles: shrink, re-measure, repeat (at most 8 rounds) */
-    var pending = one;
-    for (var round = 0; round < 8 && pending.length; round++) {
-      var m = pending.map(function (e) { return [titleWidth(e), e.clientWidth, fontPx(e)]; });     // read everything first
-      var again = [];
-      pending.forEach(function (e, j) {
-        var tw = m[j][0], cw = m[j][1], fs = m[j][2];
-        if (cw > 0 && tw > cw - 1) {                          // keep 1px to spare
-          var size = Math.floor(fs * (cw - 2) / tw * 10) / 10;
-          if (size >= ONE_LINE_MIN_PX) { e.style.fontSize = size + 'px'; again.push(e); }
-          else { e.classList.add('wrap'); e.style.fontSize = '10px'; wrapping.push(e); }
-        }
-      });
-      pending = again;                                        // the ones we changed are checked again next round
-    }
-    pending.forEach(function (e) { e.classList.add('wrap'); e.style.fontSize = '10px'; wrapping.push(e); });   // never leave a title cut off
-
-    /* wrapping titles: no single word may be wider than the line */
-    pending = wrapping;
-    for (round = 0; round < 8 && pending.length; round++) {
-      var m2 = pending.map(function (e) { return [titleWidth(e), e.clientWidth, fontPx(e)]; });
-      var again2 = [];
-      pending.forEach(function (e, j) {
-        var tw = m2[j][0], cw = m2[j][1], fs = m2[j][2];
-        if (cw > 0 && tw > cw - 0.5 && fs > MIN_TITLE_PX) {
-          e.style.fontSize = Math.max(MIN_TITLE_PX, Math.floor(fs * (cw - 1.5) / tw * 10) / 10) + 'px';
-          again2.push(e);
-        }
-      });
-      pending = again2;
-    }
-  }
-  function fitAll() { fitTitles(); }
 
   var resizeTimer = null;
-  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitAll, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
-  window.addEventListener('load', fitAll);
-  window.addEventListener('orientationchange', function () { setTimeout(fitAll, 250); });
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (lastWeeks && weeksEl.getAttribute('aria-busy') === 'false' && weekCols(lastWeeks) !== lastCols) renderMonth(); else fitNames();
+    }, 150);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+  window.addEventListener('load', fitNames);
+  window.addEventListener('orientationchange', function () { setTimeout(function () { if (lastWeeks) renderMonth(); }, 250); });
 
   /* a course whose first day is before today (Eastern) has already started: shown through its last day, but inactive */
   function hasStarted(c) { return c.start < ymd(today0()); }
 
-  function makeCell(sg, carriesNote) {
-    var c = sg.c;
-    var narrow = sg.span === 1;
+  function makeCard(c) {
     var started = hasStarted(c);
     var href = started ? '' : safeUrl(c.url);
-    var cls = 'band t-' + typeOf(c) + (started ? ' started' : '') + (c.mode === 'online' ? ' online' : '') +
-      (sg.cl ? ' cl' : '') + (sg.cr ? ' cr' : '') + (narrow ? ' narrow' : '') + (sg.span === 2 ? ' tight' : '');
-
-    var band;
+    var cls = 'wc t-' + typeOf(c) + (started ? ' started' : '') + (c.mode === 'online' ? ' online' : '');
+    var card;
     if (href) {
-      band = el('a', cls);
-      band.href = href;
-      if (OPEN_IN_NEW_TAB) { band.target = '_blank'; band.rel = 'noopener noreferrer'; }
+      card = el('a', cls);
+      card.href = href;
+      if (OPEN_IN_NEW_TAB) { card.target = '_blank'; card.rel = 'noopener noreferrer'; }
     } else {
-      band = el('div', cls);
+      card = el('div', cls);
     }
-    if (narrow) {
-      band.appendChild(el('span', 'n', shortName(c)));                                 /* too narrow for the type beside the name */
-      band.appendChild(el('span', 'm', sg.cl ? 'cont.' : modeLabel(c)));
-    } else {
-      band.appendChild(el('span', 'n', c.name));                                      /* line 1: course name */
-      band.appendChild(el('span', 'm', modeLabel(c) + ((c.mode !== 'online' && c.location) ? ' \u00b7 ' + c.location : '')));   /* line 2: type · location */
-    }
-    if (carriesNote && c.notes) band.appendChild(el('span', 'sp', c.notes));
+    card.appendChild(el('span', 'n', c.name));
+    card.appendChild(el('span', 'dt', fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013')));    /* short form: no year, no spaces around the dash */
+    card.appendChild(el('span', 'm', modeLabel(c)));
+    if (c.mode !== 'online' && c.location) card.appendChild(el('span', 'm', c.location));
+    if (c.notes) card.appendChild(el('span', 'sp', c.notes));
 
     var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end);
     if (c.notes) label += ', ' + c.notes;
     if (href) label += '. Opens the course page';
     else if (started) label += '. Already started';
-    band.setAttribute('aria-label', label);
-    if (c.mode !== 'online' && c.location) band.title = c.location;
-
-    var cell = el('div', 'cell');
-    cell.style.gridColumn = sg.col + ' / span ' + sg.span;
-    cell.appendChild(band);
-    return cell;
+    card.setAttribute('aria-label', label);
+    return card;
   }
 
   /* ---------- the "View all courses" popup: SKY on the left, Mantra on the right, each in date order ---------- */
@@ -657,7 +585,7 @@ var AOL_DATA = null;
 
   function showNote(msg, isErr) {
     navEl.classList.add('hidden');
-    dowEl.classList.add('hidden');
+    legendEl.classList.add('hidden');
     weeksEl.textContent = '';
     weeksEl.appendChild(el('div', 'note' + (isErr ? ' err' : ''), msg));
     weeksEl.setAttribute('aria-busy', 'false');
