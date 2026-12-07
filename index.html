@@ -150,23 +150,21 @@ var AOL_DATA = null;
   .wcol.now { border-top-color: #FF9248; }
   .wh { margin-bottom: 6px; font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--text); }
   .wcol.now .wl { display: inline-block; padding: 0 5px; border-radius: 7px; background: #FF9248; color: #3A1800; font-weight: 800; }
-  .wnone { padding-top: 4px; font-size: 10px; font-weight: 700; color: #B9A593; }
   .wc { display: block; min-width: 0; margin-bottom: 5px; padding: 4px 3px; border-width: 2px; border-style: solid; border-radius: 10px; text-decoration: none; overflow-wrap: anywhere; }
   .wc > span { display: block; }
   .wc .n { margin-bottom: 2px; font-size: 9.5px; font-weight: 800; line-height: 1.2; overflow-wrap: normal; }
-  .wc .dt { font-size: 9.5px; font-weight: 800; line-height: 1.2; }
-  .wc .wd { font-size: 9.5px; font-weight: 700; line-height: 1.2; }
+  .wc .meta { font-size: 9.5px; font-weight: 700; line-height: 1.3; }
+  .wc .dt { font-weight: 800; }
+  .wc .pc { white-space: nowrap; }
   .wc .m { font-size: 9px; font-weight: 700; line-height: 1.2; }
   .wc .sp { margin-top: 3px; font-size: 9px; font-style: italic; font-weight: 700; line-height: 1.2; color: #1A47A8; }
   .wgrid.roomy .wc { padding: 5px 6px; }
-  .wgrid.roomy .wc .n, .wgrid.roomy .wc .dt { font-size: 10.5px; }
-  .wgrid.roomy .wc .wd { font-size: 10.5px; }
+  .wgrid.roomy .wc .n, .wgrid.roomy .wc .meta { font-size: 10.5px; }
   .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 10px; }
   .wgrid.roomy .wh { font-size: 12px; }
-  .wgrid.roomy .wnone { font-size: 11px; }
   @media (max-width: 349px) {
     .wgrid.roomy .wc { padding: 4px 4px; }
-    .wgrid.roomy .wc .n, .wgrid.roomy .wc .dt, .wgrid.roomy .wc .wd { font-size: 9.5px; }
+    .wgrid.roomy .wc .n, .wgrid.roomy .wc .meta { font-size: 9.5px; }
     .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 9px; }
   }
   .wc.online { border-style: dashed; }
@@ -385,19 +383,19 @@ var AOL_DATA = null;
     });
 
     var frag = document.createDocumentFragment();
-    lastWeeks = weeks.length;
-    lastCols = weekCols(weeks.length);
+    var shown = weeks.filter(function (wk) { return wk.list.length; });      /* weeks without a course are not listed */
+    lastWeeks = shown.length;
+    lastCols = weekCols(shown.length);
     if (any) {
       var grid = el('div', 'wgrid' + (lastCols <= 4 ? ' roomy' : ''));
       grid.style.gridTemplateColumns = 'repeat(' + lastCols + ', minmax(0, 1fr))';
-      weeks.forEach(function (wk, wi) {
-        var label = 'Week ' + (wi + 1);
+      shown.forEach(function (wk) {
+        var label = 'Week ' + (weeks.indexOf(wk) + 1);          /* the real week of the month, so Week 3 stays Week 3 even if Week 2 is empty */
         var col = el('section', 'wcol' + (wk.ws.getTime() === thisWeek.getTime() ? ' now' : ''));
         col.setAttribute('aria-label', label + ', ' + fmtWeek(wk.ws, wk.we) + (wk.ws.getTime() === thisWeek.getTime() ? ', this week' : ''));
         var head = el('div', 'wh');
         head.appendChild(el('span', 'wl', label));
         col.appendChild(head);
-        if (!wk.list.length) col.appendChild(el('div', 'wnone', 'No courses'));
         wk.list.forEach(function (c) { col.appendChild(makeCard(c)); });
         grid.appendChild(col);
       });
@@ -456,9 +454,13 @@ var AOL_DATA = null;
       card = el('div', cls);
     }
     card.appendChild(el('span', 'n', c.name));
-    card.appendChild(el('span', 'dt', fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013')));    /* short form: no year, no spaces around the dash */
-    card.appendChild(el('span', 'wd', dayRange(c)));
-    card.appendChild(el('span', 'm', modeLabel(c)));
+    /* dates, weekdays and type on one line, separated by dots: it wraps to the next line only when the tile is too narrow */
+    var meta = el('span', 'meta');
+    [fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013'), dayRange(c), modeLabel(c)].forEach(function (t, i) {
+      if (i) meta.appendChild(document.createTextNode(' \u00b7 '));
+      meta.appendChild(el('span', i === 0 ? 'dt' : 'pc', t));
+    });
+    card.appendChild(meta);
     if (c.mode !== 'online' && c.location) card.appendChild(el('span', 'm', c.location));
     if (c.notes) card.appendChild(el('span', 'sp', c.notes));
 
