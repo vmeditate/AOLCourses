@@ -124,6 +124,8 @@ var AOL_DATA = null;
   .item .d { font-size: 14px; font-weight: 900; line-height: 1.2; }
   .item .m { margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.25; }
   .item .m + .m { margin-top: 0; }
+  .item .pc { white-space: nowrap; }
+  @media (max-width: 359px) { .item .pc { white-space: normal; } }      /* only the very smallest phones may wrap inside a piece */
   .item .sp { margin-top: 3px; font-size: 10.5px; font-style: italic; font-weight: 700; line-height: 1.2; color: #1A47A8; }
   .none { padding: 6px 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
 
@@ -301,6 +303,24 @@ var AOL_DATA = null;
   function typeOf(c) { return (c.type === 'sky' || c.type === 'mantra') ? c.type : 'other'; }
   function shortName(c) { return SHORT[typeOf(c)] || String(c.name || '').split(' ')[0]; }
   function modeLabel(c) { return c.mode === 'online' ? 'Online' : 'In person'; }
+  /* weekday range ("Fri\u2013Sun") and the type line ("Online", or "In person - Ashburn, VA") shared by the calendar and the popup */
+  var DAY2 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayRange(c) {
+    var a = DAY2[parseYMD(c.start).getDay()], b = DAY2[parseYMD(c.end).getDay()];
+    return c.start === c.end ? a : a + '\u2013' + b;
+  }
+  function typeText(c) {
+    return c.mode === 'online' ? 'Online' : 'In\u00a0person' + (c.location ? '\u00a0- ' + c.location : '');
+  }
+  /* pieces joined by dots; the dot stays with the word before it and the line wraps only if the space is too narrow */
+  function dotLine(cls, parts) {
+    var line = el('div', cls);
+    parts.forEach(function (t, i) {
+      if (i) line.appendChild(document.createTextNode('\u00a0\u00b7 '));
+      line.appendChild(el('span', 'pc', t));
+    });
+    return line;
+  }
 
   /* ---------- calendar (one month at a time) ---------- */
   var state = { courses: [], months: [], idx: 0 };
@@ -517,7 +537,7 @@ var AOL_DATA = null;
       band.appendChild(el('span', 'm', sg.cl ? 'cont.' : modeLabel(c)));
     } else {
       band.appendChild(el('span', 'n', c.name));                                      /* line 1: course name */
-      band.appendChild(el('span', 'm', modeLabel(c) + ((c.mode !== 'online' && c.location) ? ' \u00b7 ' + c.location : '')));   /* line 2: type · location */
+      band.appendChild(el('span', 'm', typeText(c)));   /* line 2: type · location */
     }
     if (carriesNote && c.notes) band.appendChild(el('span', 'sp', c.notes));
 
@@ -553,9 +573,8 @@ var AOL_DATA = null;
     } else {
       item = el('div', cls);
     }
-    item.appendChild(el('div', 'd', fmtRange(c.start, c.end)));
-    item.appendChild(el('div', 'm', modeLabel(c)));
-    if (c.mode !== 'online' && c.location) item.appendChild(el('div', 'm', c.location));
+    item.appendChild(el('div', 'd', fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013')));      /* same short date as the calendar cards: Dec 10\u201312 */
+    item.appendChild(dotLine('m', [dayRange(c), typeText(c)]));                      /* Fri\u2013Sun \u00b7 In person - Ashburn, VA */
     if (c.notes) item.appendChild(el('div', 'sp', c.notes));
     var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end);
     if (c.notes) label += ', ' + c.notes;
