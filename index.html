@@ -148,21 +148,27 @@ var AOL_DATA = null;
   .wgrid { display: grid; column-gap: 4px; row-gap: 14px; align-items: start; }
   .wcol { min-width: 0; padding-top: 5px; border-top: 3px solid #F0D5BA; }
   .wcol.now { border-top-color: #FF9248; }
-  .wh { min-height: 28px; margin-bottom: 5px; font-size: 10px; font-weight: 700; line-height: 1.25; color: var(--muted); }
-  .wh b { display: block; font-size: 10.5px; font-weight: 800; color: var(--text); }
+  .wh { margin-bottom: 6px; font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--text); }
   .wcol.now .wl { display: inline-block; padding: 0 5px; border-radius: 7px; background: #FF9248; color: #3A1800; font-weight: 800; }
   .wnone { padding-top: 4px; font-size: 10px; font-weight: 700; color: #B9A593; }
   .wc { display: block; min-width: 0; margin-bottom: 5px; padding: 4px 3px; border-width: 2px; border-style: solid; border-radius: 10px; text-decoration: none; overflow-wrap: anywhere; }
   .wc > span { display: block; }
-  .wc .n { margin-bottom: 2px; font-size: 10px; font-weight: 800; line-height: 1.2; overflow-wrap: normal; }
-  .wc .dt { font-size: 10px; font-weight: 800; line-height: 1.2; }
-  .wc .m { font-size: 9.5px; font-weight: 700; line-height: 1.2; }
-  .wc .sp { margin-top: 3px; font-size: 9.5px; font-style: italic; font-weight: 700; line-height: 1.2; color: #1A47A8; }
+  .wc .n { margin-bottom: 2px; font-size: 9.5px; font-weight: 800; line-height: 1.2; overflow-wrap: normal; }
+  .wc .dt { font-size: 9.5px; font-weight: 800; line-height: 1.2; }
+  .wc .wd { font-size: 9.5px; font-weight: 700; line-height: 1.2; }
+  .wc .m { font-size: 9px; font-weight: 700; line-height: 1.2; }
+  .wc .sp { margin-top: 3px; font-size: 9px; font-style: italic; font-weight: 700; line-height: 1.2; color: #1A47A8; }
   .wgrid.roomy .wc { padding: 5px 6px; }
-  .wgrid.roomy .wc .n, .wgrid.roomy .wc .dt { font-size: 11.5px; }
-  .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 10.5px; }
-  .wgrid.roomy .wh, .wgrid.roomy .wnone { font-size: 11px; }
-  .wgrid.roomy .wh b { font-size: 11.5px; }
+  .wgrid.roomy .wc .n, .wgrid.roomy .wc .dt { font-size: 10.5px; }
+  .wgrid.roomy .wc .wd { font-size: 10.5px; }
+  .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 10px; }
+  .wgrid.roomy .wh { font-size: 12px; }
+  .wgrid.roomy .wnone { font-size: 11px; }
+  @media (max-width: 349px) {
+    .wgrid.roomy .wc { padding: 4px 4px; }
+    .wgrid.roomy .wc .n, .wgrid.roomy .wc .dt, .wgrid.roomy .wc .wd { font-size: 9.5px; }
+    .wgrid.roomy .wc .m, .wgrid.roomy .wc .sp { font-size: 9px; }
+  }
   .wc.online { border-style: dashed; }
   a.wc { cursor: pointer; transition: box-shadow .12s, transform .12s; }
   a.wc:hover { box-shadow: 0 3px 10px rgba(122, 58, 0, .22); transform: translateY(-1px); }
@@ -329,9 +335,10 @@ var AOL_DATA = null;
 
   var lastWeeks = 0, lastCols = 0;
 
-  function weekLabel(ws) {
-    var n = Math.round(diffDays(weekStart(today0()), ws) / 7);
-    return n === 0 ? 'This week' : n === 1 ? 'Next week' : 'In ' + n + ' weeks';
+  var DAY2 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayRange(c) {                                    // e.g. Fr\u2013Su
+    var a = DAY2[parseYMD(c.start).getDay()], b = DAY2[parseYMD(c.end).getDay()];
+    return c.start === c.end ? a : a + '\u2013' + b;
   }
   function fmtWeek(ws, we) {
     return ws.getMonth() === we.getMonth()
@@ -383,12 +390,12 @@ var AOL_DATA = null;
     if (any) {
       var grid = el('div', 'wgrid' + (lastCols <= 4 ? ' roomy' : ''));
       grid.style.gridTemplateColumns = 'repeat(' + lastCols + ', minmax(0, 1fr))';
-      weeks.forEach(function (wk) {
+      weeks.forEach(function (wk, wi) {
+        var label = 'Week ' + (wi + 1);
         var col = el('section', 'wcol' + (wk.ws.getTime() === thisWeek.getTime() ? ' now' : ''));
-        col.setAttribute('aria-label', weekLabel(wk.ws) + ', ' + fmtWeek(wk.ws, wk.we));
+        col.setAttribute('aria-label', label + ', ' + fmtWeek(wk.ws, wk.we) + (wk.ws.getTime() === thisWeek.getTime() ? ', this week' : ''));
         var head = el('div', 'wh');
-        head.appendChild(el('span', 'wl', weekLabel(wk.ws)));
-        head.appendChild(el('b', null, fmtWeek(wk.ws, wk.we)));
+        head.appendChild(el('span', 'wl', label));
         col.appendChild(head);
         if (!wk.list.length) col.appendChild(el('div', 'wnone', 'No courses'));
         wk.list.forEach(function (c) { col.appendChild(makeCard(c)); });
@@ -450,11 +457,12 @@ var AOL_DATA = null;
     }
     card.appendChild(el('span', 'n', c.name));
     card.appendChild(el('span', 'dt', fmtRange(c.start, c.end).replace(/, \d{4}/g, '').replace(/ \u2013 /g, '\u2013')));    /* short form: no year, no spaces around the dash */
+    card.appendChild(el('span', 'wd', dayRange(c)));
     card.appendChild(el('span', 'm', modeLabel(c)));
     if (c.mode !== 'online' && c.location) card.appendChild(el('span', 'm', c.location));
     if (c.notes) card.appendChild(el('span', 'sp', c.notes));
 
-    var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end);
+    var label = c.name + ', ' + modeLabel(c) + (c.mode !== 'online' && c.location ? ' in ' + c.location : '') + ', ' + fmtRange(c.start, c.end) + ' (' + dayRange(c) + ')';
     if (c.notes) label += ', ' + c.notes;
     if (href) label += '. Opens the course page';
     else if (started) label += '. Already started';
